@@ -21,10 +21,10 @@ pytest = "*"
 [tasks]
 configure = { cmd = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release", cwd = "cpp", inputs = ["cpp/CMakeLists.txt", "cpp/src/**", "cpp/include/**", "cpp/apps/**"] }
 build = { cmd = "cmake --build build", cwd = "cpp", depends-on = ["configure"] }
-test = { cmd = "ctest --test-dir build --output-on-failure", cwd = "cpp", depends-on = ["build"] }
+test = { cmd = "ctest --test-dir build --output-on-failure --output-junit test-results.xml", cwd = "cpp", depends-on = ["build"] }
 run = { cmd = "./build/nodmodel_run", cwd = "cpp", depends-on = ["build"] }
 
 python-configure = { cmd = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release", cwd = "python", inputs = ["python/CMakeLists.txt", "python/src/**", "cpp/CMakeLists.txt", "cpp/src/**", "cpp/include/**"] }
 python-build = { cmd = "cmake --build build", cwd = "python", depends-on = ["python-configure"] }
-python-test = { cmd = "python -m pytest tests -q", cwd = "python", depends-on = ["python-build"] }
+python-test = { cmd = "python -m pytest tests -q --junitxml=build/test-results.xml", cwd = "python", depends-on = ["python-build"] }
 test-all = { depends-on = ["test", "python-test"] }
