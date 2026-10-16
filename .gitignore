@@ -7,3 +7,11 @@
 
 # CMake build tree
 cpp/build/
+python/build/
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+python/kineticmodel/*.so

@@ -26,18 +26,22 @@ target_link_libraries(nodmodel PUBLIC GSL::gsl GSL::gslcblas)
 add_executable(nodmodel_run apps/nodmodel_run.cpp)
 target_link_libraries(nodmodel_run PRIVATE nodmodel)
 
-enable_testing()
-find_package(Catch2 3 REQUIRED)
+option(NODMODEL_BUILD_TESTS "Build the C++ Catch2 test suite" ON)
 
-add_executable(nodmodel_tests
-  tests/test_algebraic.cpp
-  tests/test_simulation.cpp
-)
-target_link_libraries(nodmodel_tests PRIVATE nodmodel Catch2::Catch2WithMain)
-target_compile_definitions(nodmodel_tests PRIVATE
-  REFERENCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/tests/reference"
-)
+if(NODMODEL_BUILD_TESTS)
+  enable_testing()
+  find_package(Catch2 3 REQUIRED)
 
-include(CTest)
-include(Catch)
-catch_discover_tests(nodmodel_tests)
+  add_executable(nodmodel_tests
+    tests/test_algebraic.cpp
+    tests/test_simulation.cpp
+  )
+  target_link_libraries(nodmodel_tests PRIVATE nodmodel Catch2::Catch2WithMain)
+  target_compile_definitions(nodmodel_tests PRIVATE
+    REFERENCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/tests/reference"
+  )
+
+  include(CTest)
+  include(Catch)
+  catch_discover_tests(nodmodel_tests)
+endif()
