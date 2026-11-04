@@ -1,23 +1,23 @@
 """Python bindings for the determinate nodule kinetic model.
 
-This package wraps the C++ port in ``cpp/`` (itself a port of the MATLAB
+This package wraps the C++ package in ``cpp/`` (itself a port of the MATLAB
 ``kineticmodel/`` package) using Boost.Python.  The compiled extension is
-``kineticmodel._kineticmodel``.
+``determinate_nodule_model._core``.
 
 Typical use:
 
-    import kineticmodel as km
+    import determinate_nodule_model as dnm
 
-    vmax = km.vmaxvalues()
-    params = km.kineticparams(vmax)
-    flux = km.nodModel_Flux(0.0, [28.89] * km.kNumMetabolites, vmax)
+    vmax = dnm.vmaxvalues()
+    params = dnm.kineticparams(vmax)
+    flux = dnm.nodModel_Flux(0.0, [28.89] * dnm.kNumMetabolites, vmax)
 
-    sim = km.nodrunSimulation(vmax, 20000.0, [28.89] * km.kNumMetabolites)
-    print(sim.x[-1], km.gcgn(sim.flux))
+    sim = dnm.nodrunSimulation(vmax, 20000.0, [28.89] * dnm.kNumMetabolites)
+    print(sim.x[-1], dnm.gcgn(sim.flux))
 """
 
 try:
-    from ._kineticmodel import (
+    from ._core import (
         Params,
         SimulationResult,
         Vmax,
@@ -38,8 +38,8 @@ try:
     )
 except ImportError as exc:  # pragma: no cover - build-time guidance
     raise ImportError(
-        "kineticmodel._kineticmodel is not built. Run `pixi run python-build` "
-        "from the repository root, then retry."
+        "determinate_nodule_model._core is not built. Install the package "
+        "with `pip install ./python` (or `pixi run python-install`)."
     ) from exc
 
 __all__ = [

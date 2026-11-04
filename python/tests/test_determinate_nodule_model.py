@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-import kineticmodel as km
+import determinate_nodule_model as km
 
 REFERENCE = Path(__file__).resolve().parents[2] / "cpp" / "tests" / "reference"
 

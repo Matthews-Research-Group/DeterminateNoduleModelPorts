@@ -2,6 +2,8 @@ name: Python Tests
 
 on:
   push:
+  schedule:
+    - cron: 0 10 * * 1  # 3AM PST
   pull_request:
   workflow_dispatch:
 
@@ -17,33 +19,25 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest]
+        os: [ubuntu-latest, macos-latest, windows-latest]
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
-      # Installs pixi and the locked environment from pixi.toml (Python,
-      # libboost-python, cmake, the C++ compiler and pytest). The environment
-      # is cached across runs, keyed on the pixi manifest and lock file.
       - name: Set up pixi
-        uses: prefix-dev/setup-pixi@v0
+        uses: prefix-dev/setup-pixi@v0.10.0
         with:
-          pixi-version: latest
+          environments: python
           cache: true
           cache-write: ${{ github.ref == 'refs/heads/main' }}
 
-      # Builds the C++ model library and the Boost.Python extension
-      # (kineticmodel._kineticmodel) into the python/ source tree.
-      - name: Build extension
-        run: pixi run python-build
-
-      - name: Run Python tests
-        run: pixi run python-test
+      - name: Run the Python tests
+        run: pixi run -e python test
 
       - name: Upload test results
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: python-test-results-${{ matrix.os }}
           path: python/build/test-results.xml

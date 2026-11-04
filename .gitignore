@@ -1,12 +1,14 @@
 .DS_Store
 *.asv
-*.m~
+*~
 
 # pixi environment
 .pixi/
 
 # CMake build tree
 cpp/build/
+cpp/build-consumer/
+cpp/install/
 python/build/
 
 # Python
@@ -14,4 +16,5 @@ __pycache__/
 *.py[cod]
 .pytest_cache/
 *.egg-info/
-python/kineticmodel/*.so
+python/determinate_nodule_model/*.so
+python/determinate_nodule_model/*.pyd

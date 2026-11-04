@@ -1,30 +1,135 @@
 [workspace]
 name = "determinate-nodule-model"
 version = "0.1.0"
-description = "Kinetic model of the determinate nodule: MATLAB package (kineticmodel/) and C++ port (cpp/)"
+description = "Kinetic model of the determinate nodule: MATLAB package (kineticmodel/), C++ port (cpp/), and Python bindings (python/)"
 channels = ["conda-forge"]
 platforms = ["osx-arm64", "osx-64", "linux-64", "linux-aarch64"]
-license = "MIT"
+license = "MIT"  # TODO: Check what license should be used
 
 [dependencies]
 cmake = ">=3.25"
 ninja = "*"
 cxx-compiler = "*"
 gsl = ">=2.7"
+
+[feature.cpp.dependencies]
 catch2 = ">=3.4"
 
-# Python C++ extension (cpp/ wrapped via Boost.Python)
+[feature.python.dependencies]
 python = ">=3.11"
 libboost-python-devel = "*"
 pytest = "*"
+pip = "*"
+scikit-build-core = ">=0.10"
+
+[feature.cpp.tasks]
+configure = {
+    description = "Configure the C++ package",
+    cmd = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release",
+    cwd = "cpp",
+    inputs = [
+        "cpp/CMakeLists.txt",
+        "cpp/src/**",
+        "cpp/include/**",
+        "cpp/apps/**",
+    ],
+    default-environment = "cpp",
+}
+build = {
+    description = "Build the C++ package",
+    cmd = "cmake --build build",
+    cwd = "cpp",
+    depends-on = [
+        { task = "configure", environment = "cpp" },
+    ],
+    default-environment = "cpp",
+}
+test = {
+    description = "Test the C++ package",
+    cmd = "ctest --test-dir build --output-on-failure --output-junit test-results.xml",
+    cwd = "cpp",
+    depends-on = [
+        { task = "build", environment = "cpp" },
+    ],
+    default-environment = "cpp",
+}
+run = {
+    description = "Run the C++ package",
+    cmd = "./build/nodmodel_run",
+    cwd = "cpp",
+    depends-on = [
+        { task = "build", environment = "cpp" },
+    ],
+    default-environment = "cpp",
+}
+install = {
+    description = "Install the C++ package",
+    cmd = "cmake --install build",
+    cwd = "cpp",
+    depends-on = [
+        { task = "build", environment = "cpp" },
+    ],
+    default-environment = "cpp",
+}
+consumer-test = {
+    cmd = "bash tools/verify_package.sh",
+    cwd = "cpp",
+    depends-on = [
+        { task = "build", environment = "cpp" },
+    ],
+    default-environment = "cpp",
+}
+
+[feature.python.tasks]
+configure = {
+    description = "Configure the Python package",
+    cmd = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release",
+    cwd = "python",
+    inputs = [
+        "python/CMakeLists.txt",
+        "python/src/**",
+        "cpp/CMakeLists.txt",
+        "cpp/src/**",
+        "cpp/include/**",
+    ],
+    default-environment = "python",
+}
+build = {
+    description = "Build the Python package",
+    cmd = "cmake --build build",
+    cwd = "python",
+    depends-on = [
+        { task = "configure", environment = "python" },
+    ],
+    default-environment = "python",
+}
+install = {
+    description = "Description the Python package",
+    cmd = "python -m pip install --no-build-isolation --no-deps --force-reinstall .",
+    cwd = "python",
+    default-environment = "python",
+}
+test = {
+    cmd = "pytest",
+    cwd = "python",
+    depends-on = [
+        { task = "install", environment = "python" },
+    ],
+    default-environment = "python",
+    # cmd = "python -m pytest python/tests -q --junitxml=python/build/test-results.xml",
+    # depends-on = ["python-build", "python-install"]
+}
 
 [tasks]
-configure = { cmd = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release", cwd = "cpp", inputs = ["cpp/CMakeLists.txt", "cpp/src/**", "cpp/include/**", "cpp/apps/**"] }
-build = { cmd = "cmake --build build", cwd = "cpp", depends-on = ["configure"] }
-test = { cmd = "ctest --test-dir build --output-on-failure --output-junit test-results.xml", cwd = "cpp", depends-on = ["build"] }
-run = { cmd = "./build/nodmodel_run", cwd = "cpp", depends-on = ["build"] }
+test-all = {
+    depends-on = [
+        { task = "test", environment = "cpp" },
+        { task = "consumer-test", environment = "cpp" },
+        { task = "test", environment = "python" },
+    ]
+}
 
-python-configure = { cmd = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release", cwd = "python", inputs = ["python/CMakeLists.txt", "python/src/**", "cpp/CMakeLists.txt", "cpp/src/**", "cpp/include/**"] }
-python-build = { cmd = "cmake --build build", cwd = "python", depends-on = ["python-configure"] }
-python-test = { cmd = "python -m pytest tests -q --junitxml=build/test-results.xml", cwd = "python", depends-on = ["python-build"] }
-test-all = { depends-on = ["test", "python-test"] }
+[environments]
+cpp = { features = ["cpp"], solve-group = "default" }
+python = { features = ["python"], solve-group = "default" }
+default = { features = ["cpp", "python"], solve-group = "default" }

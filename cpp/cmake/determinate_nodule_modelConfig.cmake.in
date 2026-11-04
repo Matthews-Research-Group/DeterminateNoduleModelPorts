@@ -1,0 +1,8 @@
+@PACKAGE_INIT@
+
+include(CMakeFindDependencyMacro)
+find_dependency(GSL)
+
+include("${CMAKE_CURRENT_LIST_DIR}/determinate_nodule_modelTargets.cmake")
+
+check_required_components(determinate_nodule_model)

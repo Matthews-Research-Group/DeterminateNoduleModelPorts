@@ -137,7 +137,7 @@ bp::list param_names_py() { return string_list(nm::param_names()); }
 #define NODMODEL_VMAX_FIELD(NAME) .def_readwrite(#NAME, &nm::Vmax::NAME)
 #define NODMODEL_PARAM_FIELD(NAME) .def_readwrite(#NAME, &nm::Params::NAME)
 
-BOOST_PYTHON_MODULE(_kineticmodel) {
+BOOST_PYTHON_MODULE(_core) {
     bp::scope().attr("kNumMetabolites") = nm::kNumMetabolites;
     bp::scope().attr("kNumFlux") = nm::kNumFlux;
     bp::scope().attr("kNumVmax") = nm::kNumVmax;

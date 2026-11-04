@@ -2,6 +2,8 @@ name: MATLAB Tests
 
 on:
   push:
+  schedule:
+    - cron: 0 10 * * 1  # 3AM PST
   pull_request:
   workflow_dispatch:
 
@@ -21,7 +23,7 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       # Installs MATLAB on the runner. Public repositories get CI licensing
       # automatically from MathWorks; for a private repository add a
@@ -45,7 +47,7 @@ jobs:
 
       - name: Upload test results
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: matlab-test-results-${{ matrix.os }}
           path: test-results/

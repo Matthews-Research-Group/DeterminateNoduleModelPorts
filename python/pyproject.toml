@@ -1,0 +1,26 @@
+[build-system]
+requires = ["scikit-build-core>=0.10"]
+build-backend = "scikit_build_core.build"
+
+[project]
+name = "determinate_nodule_model"
+version = "0.1.0"
+description = "Python bindings for the determinate nodule kinetic model"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+keywords = ["kinetic-model", "nodule", "simulation"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Science/Research",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: C++",
+  "Programming Language :: Python :: 3",
+  "Topic :: Scientific/Engineering :: Bio-Informatics",
+]
+
+[project.urls]
+Homepage = "https://github.com/anomalyco/DeterminateNoduleModel"
+
+[tool.scikit-build]
+minimum-version = "0.10"
+wheel.packages = ["determinate_nodule_model"]
