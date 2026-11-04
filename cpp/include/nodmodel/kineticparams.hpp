@@ -5,9 +5,21 @@
 
 #include "nodmodel/vmaxvalues.hpp"
 
+/**
+ * @file kineticparams.hpp
+ * @brief Kinetic parameters (Km, Ki, Keq, ...) of the nodule model.
+ */
+
 namespace nodmodel {
 
-// Kinetic parameters, mirroring MATLAB kineticparams(Vmax).
+/**
+ * @brief Complete set of kinetic parameters, derived from a Vmax set.
+ *
+ * Field names follow the MATLAB `kineticparams(Vmax)` struct. Most members are
+ * Michaelis constants (mM), inhibition constants (mM) or equilibrium constants
+ * (dimensionless); the `*_Vmax` members are copied from the supplied Vmax.
+ * Use param_values() to flatten the struct into a fixed, nameable order.
+ */
 struct Params {
     double constant_CoA;
     double NH4_MALratio;
@@ -333,9 +345,24 @@ struct Params {
 
 inline constexpr std::size_t kNumParams = 320;
 
+/**
+ * @brief Compute all kinetic parameters for the given Vmax set.
+ * @param vmax Maximal reaction rates (see vmaxvalues()).
+ * @return Fully populated Params struct.
+ */
 Params kineticparams(const Vmax& vmax);
 
+/**
+ * @brief Field names of Params, in param_values() order.
+ * @return Reference to the fixed array of `kNumParams` names.
+ */
 const std::array<const char*, kNumParams>& param_names();
+
+/**
+ * @brief Flatten a Params struct into a fixed-order array.
+ * @param params Struct to flatten.
+ * @return Values ordered exactly like param_names().
+ */
 std::array<double, kNumParams> param_values(const Params& params);
 
 }  // namespace nodmodel

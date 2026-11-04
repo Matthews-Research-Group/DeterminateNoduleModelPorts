@@ -1,0 +1,33 @@
+# Doxygen configuration for the C++ package.
+#
+# Run from the repository root:  doxygen docs/Doxyfile
+# Paths are therefore relative to the repository root.
+
+PROJECT_NAME           = "determinate_nodule_model"
+PROJECT_NUMBER         = 0.1.0
+PROJECT_BRIEF          = "Kinetic model of the determinate nodule (C++ and Python)"
+
+OUTPUT_DIRECTORY       = docs/_build/doxygen
+INPUT                  = cpp/include
+RECURSIVE              = YES
+FILE_PATTERNS          = *.hpp *.h
+
+EXTRACT_ALL            = YES
+EXTRACT_PRIVATE        = NO
+EXTRACT_STATIC         = YES
+
+# The Python extension is documented separately by Sphinx, so only emit the
+# XML that Breathe consumes.
+GENERATE_HTML          = NO
+GENERATE_LATEX         = NO
+GENERATE_MAN           = NO
+GENERATE_RTF           = NO
+GENERATE_XML           = YES
+XML_OUTPUT             = xml
+XML_PROGRAMLISTING     = NO
+
+QUIET                  = YES
+WARNINGS               = YES
+WARN_IF_UNDOCUMENTED   = NO
+WARN_IF_DOC_ERROR      = YES
+WARN_NO_PARAMDOC       = NO

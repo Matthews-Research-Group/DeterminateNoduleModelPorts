@@ -2,18 +2,29 @@
 
 #include "nodmodel/kineticparams.hpp"
 
+/**
+ * @file rxns.hpp
+ * @brief Reaction rate laws used by the nodule model.
+ */
+
 namespace nodmodel {
 namespace rxns {
 
-// Reaction rate laws, mirroring MATLAB kineticmodel/rxns.m.
-//
-// Only the reactions referenced by nodModel_Flux are ported. rxns.m also
-// defines a number of reactions (PGM, PCK, PDC, ALDH, ACS, SSADH, GABAPT1,
-// GABAPT2, GG, ASNS, ASNA, ASPA, PSPH, PATF, GLYDH, PGAP, AMTF) that are not
-// used by the model and reference kinetic parameters which kineticparams.m
-// never defines, so they are omitted here.
+/**
+ * @brief Reaction rate laws, mirroring MATLAB `rxns.m`.
+ *
+ * Only the reactions referenced by nodModel_Flux are ported. `rxns.m` also
+ * defines a number of reactions (PGM, PCK, PDC, ALDH, ACS, SSADH, GABAPT1,
+ * GABAPT2, GG, ASNS, ASNA, ASPA, PSPH, PATF, GLYDH, PGAP, AMTF) that are not
+ * used by the model and reference kinetic parameters which `kineticparams.m`
+ * never defines, so they are omitted here.
+ *
+ * Every function takes the kinetic parameters as its first argument and the
+ * relevant metabolite concentrations afterwards, and returns a flux (mM/s).
+ */
 
-// Glycolysis
+/// @name Glycolysis
+/// @{
 double HKI(const Params& p, double GLC, double G6P);
 double PGI(const Params& p, double G6P, double F6P);
 double PFK(const Params& p, double F6P);
@@ -26,8 +37,10 @@ double GPM(const Params& p, double PGA3, double PGA2);
 double ENO(const Params& p, double PGA2, double PEP);
 double PYK(const Params& p, double PEP);
 double PDH(const Params& p, double PYR);
+/// @}
 
-// PP pathway
+/// @name Pentose phosphate pathway
+/// @{
 double ZWF(const Params& p, double G6P, double GL6P);
 double PGL(const Params& p, double GL6P, double PGN, double G6P);
 double GND(const Params& p, double PGN, double RB5P);
@@ -39,11 +52,15 @@ double TKT1(const Params& p, double GAP, double F6P, double S7P, double X5P,
             double E4P, double R5P);
 double TKT2(const Params& p, double GAP, double F6P, double S7P, double X5P,
             double E4P, double R5P);
+/// @}
 
-// Anaplerotic reactions
+/// @name Anaplerotic reactions
+/// @{
 double PEPC(const Params& p, double PEP, double MAL);
+/// @}
 
-// TCA cycle
+/// @name TCA cycle
+/// @{
 double GLT(const Params& p, double ACCOA, double OAA, double CIT, double AKG);
 double ACN1(const Params& p, double CIT, double ACO);
 double ACN2(const Params& p, double ACO, double ICIT);
@@ -54,20 +71,26 @@ double SDH(const Params& p, double SUC, double FUM, double OAA);
 double FUMA(const Params& p, double FUM, double MAL, double PEP, double PYR,
             double CIT, double AKG, double OAA);
 double MDH(const Params& p, double OAA, double MAL);
+/// @}
 
-// Glyoxylate shunt
+/// @name Glyoxylate shunt
+/// @{
 double ICL(const Params& p, double ICIT);
 double MALS(const Params& p, double ACCOA, double GLX, double MAL, double PYR,
             double OAA);
+/// @}
 
-// GS/GOGAT
+/// @name GS/GOGAT nitrogen assimilation
+/// @{
 double GD(const Params& p, double GLU, double AKG, double NH4);
 double GOGAT(const Params& p, double GLN, double AKG, double GLU, double OAA,
              double ASP);
 double GS(const Params& p, double GLU, double NH4, double GLN, double ALN,
           double GLY);
+/// @}
 
-// De novo purine synthesis
+/// @name De novo purine synthesis
+/// @{
 double PRS(const Params& p, double R5P, double PRPP);
 double PRAT(const Params& p, double PRPP, double GLN, double PRA, double GLU,
             double NH4, double IMP);
@@ -87,14 +110,20 @@ double XOR(const Params& p, double XAN, double URATE);
 double UOD(const Params& p, double URATE, double XAN);
 double HIUHS(const Params& p, double HIUH);
 double OHCUD(const Params& p, double OHCU);
+/// @}
 
-// Aspartate metabolism
+/// @name Aspartate metabolism
+/// @{
 double ATS(const Params& p, double OAA, double GLU, double ASP, double AKG);
+/// @}
 
-// Alanine metabolism
+/// @name Alanine metabolism
+/// @{
 double ALTSS(const Params& p, double PYR, double GLU, double ALN, double AKG);
+/// @}
 
-// Glycine and serine
+/// @name Glycine and serine metabolism
+/// @{
 double PGDH(const Params& p, double PGA3, double PHP3);
 double newPSTS(const Params& p, double PHP3, double GLU, double SRN, double AKG);
 double SHMT(const Params& p, double SRN, double THF, double GLY, double CH2THF);
@@ -102,12 +131,15 @@ double MTHFR(const Params& p, double CH2THF);
 double MTHFD(const Params& p, double CHTHF);
 double GLYDC(const Params& p, double GLY, double THF);
 double AGT(const Params& p, double ALN, double GLX, double PYR, double GLY);
+/// @}
 
-// Metabolite transfer
+/// @name Metabolite transfer
+/// @{
 double ALTNOut(const Params& p, double ALTN);
 double MALOut(const Params& p, double MAL);
 double SUCOut(const Params& p, double SUC);
 double FUMOut(const Params& p, double FUM);
+/// @}
 
 }  // namespace rxns
 }  // namespace nodmodel

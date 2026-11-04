@@ -22,6 +22,12 @@ pytest = "*"
 pip = "*"
 scikit-build-core = ">=0.10"
 
+[feature.docs.dependencies]
+doxygen = "*"
+sphinx = ">=7.2,<9"
+breathe = ">=5"
+sphinx-rtd-theme = "*"
+
 [feature.cpp.tasks]
 configure = {
     description = "Configure the C++ package",
@@ -129,7 +135,15 @@ test-all = {
     ]
 }
 
+[feature.docs.tasks]
+docs = {
+    description = "Build the HTML documentation with Doxygen and Sphinx",
+    cmd = "bash docs/build.sh",
+    default-environment = "docs",
+}
+
 [environments]
 cpp = { features = ["cpp"], solve-group = "default" }
 python = { features = ["python"], solve-group = "default" }
+docs = { features = ["python", "docs"], solve-group = "default" }
 default = { features = ["cpp", "python"], solve-group = "default" }

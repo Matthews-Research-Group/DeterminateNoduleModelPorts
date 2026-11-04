@@ -138,44 +138,99 @@ bp::list param_names_py() { return string_list(nm::param_names()); }
 #define NODMODEL_PARAM_FIELD(NAME) .def_readwrite(#NAME, &nm::Params::NAME)
 
 BOOST_PYTHON_MODULE(_core) {
+    bp::docstring_options doc_options(true, true, false);
+    bp::scope().attr("__doc__") =
+        "Low-level bindings for the determinate nodule kinetic model.\n\n"
+        "Import the public API from ``determinate_nodule_model`` instead of "
+        "using this module directly.";
+
     bp::scope().attr("kNumMetabolites") = nm::kNumMetabolites;
     bp::scope().attr("kNumFlux") = nm::kNumFlux;
     bp::scope().attr("kNumVmax") = nm::kNumVmax;
     bp::scope().attr("kNumParams") = nm::kNumParams;
 
-    bp::class_<nm::Vmax>("Vmax")
+    bp::class_<nm::Vmax>(
+        "Vmax",
+        "Maximal reaction rates (mM/s) for every reaction in the model.\n\n"
+        "Fields match the MATLAB Vmaxvalues() struct. Use to_dict(), keys() "
+        "and values() to access the fields in a nameable order.")
         .def(bp::init<>())
         NODMODEL_VMAX_FIELDS(NODMODEL_VMAX_FIELD)
-        .def("to_dict", &vmax_to_dict)
-        .def("keys", &vmax_keys)
-        .def("values", &vmax_values_py);
+        .def("to_dict", &vmax_to_dict,
+             "Return the Vmax values as a dict keyed by field name.")
+        .def("keys", &vmax_keys,
+             "Return the field names in values() order.")
+        .def("values", &vmax_values_py,
+             "Return the field values in keys() order.");
 
-    bp::class_<nm::Params>("Params")
+    bp::class_<nm::Params>(
+        "Params",
+        "Kinetic parameters derived from a Vmax set.\n\n"
+        "Fields match the MATLAB kineticparams(Vmax) struct. Use to_dict(), "
+        "keys() and values() to access the fields in a nameable order.")
         .def(bp::init<>())
         NODMODEL_PARAM_FIELDS(NODMODEL_PARAM_FIELD)
-        .def("to_dict", &params_to_dict)
-        .def("keys", &param_keys)
-        .def("values", &param_values_py);
+        .def("to_dict", &params_to_dict,
+             "Return the kinetic parameters as a dict keyed by field name.")
+        .def("keys", &param_keys,
+             "Return the field names in values() order.")
+        .def("values", &param_values_py,
+             "Return the field values in keys() order.");
 
-    bp::class_<nm::SimulationResult>("SimulationResult", bp::no_init)
-        .add_property("x", &simulation_x)
-        .add_property("flux", &simulation_flux)
-        .def_readonly("t", &nm::SimulationResult::t)
-        .def_readonly("steps", &nm::SimulationResult::steps)
-        .def_readonly("function_evals", &nm::SimulationResult::function_evals);
+    bp::class_<nm::SimulationResult>(
+        "SimulationResult",
+        "Final state, fluxes and integrator statistics of a simulation.\n\n"
+        "Instances are returned by nodrunSimulation() and cannot be "
+        "constructed directly.")
+        .add_property("x", &simulation_x,
+                      "Final metabolite concentrations (mM), as a list.")
+        .add_property("flux", &simulation_flux,
+                      "Final reaction fluxes (mM/s), as a list.")
+        .def_readonly("t", &nm::SimulationResult::t,
+                      "Final simulated time (s).")
+        .def_readonly("steps", &nm::SimulationResult::steps,
+                      "Number of accepted integrator steps.")
+        .def_readonly("function_evals", &nm::SimulationResult::function_evals,
+                      "Number of right-hand-side evaluations.");
 
-    bp::def("vmaxvalues", &nm::vmaxvalues);
-    bp::def("kineticparams", &nm::kineticparams);
+    bp::def("vmaxvalues", &nm::vmaxvalues,
+            "Return the representative Vmax set used by the model.");
+    bp::def("kineticparams", &nm::kineticparams, (bp::arg("vmax")),
+            "Compute all kinetic parameters for the given Vmax set.");
 
-    bp::def("nodModel_Flux", &nodModel_Flux_py);
-    bp::def("nodModel_ODE", &nodModel_ODE_py);
+    bp::def("nodModel_Flux", &nodModel_Flux_py,
+            (bp::arg("t"), bp::arg("x"), bp::arg("vmax")),
+            "Evaluate every reaction flux (mM/s) at a given state.\n\n"
+            ":param t: time (s)\n"
+            ":param x: 60 metabolite concentrations (mM)\n"
+            ":param vmax: maximal reaction rates\n"
+            ":returns: list of 68 fluxes (mM/s)");
+    bp::def("nodModel_ODE", &nodModel_ODE_py,
+            (bp::arg("t"), bp::arg("x"), bp::arg("vmax")),
+            "Right-hand side of the ODE system, dx/dt = stoichiometry * flux.\n\n"
+            ":param t: time (s)\n"
+            ":param x: 60 metabolite concentrations (mM)\n"
+            ":param vmax: maximal reaction rates\n"
+            ":returns: list of 60 time derivatives (mM/s)");
     bp::def("nodrunSimulation", &nodrunSimulation_py,
             (bp::arg("vmax"), bp::arg("t_end"), bp::arg("x0"),
-             bp::arg("rel_tol") = 1e-6, bp::arg("abs_tol") = 1e-6));
-    bp::def("gcgn", &gcgn_py);
+             bp::arg("rel_tol") = 1e-6, bp::arg("abs_tol") = 1e-6),
+            "Integrate the model from an initial state to a final time.\n\n"
+            ":param vmax: maximal reaction rates\n"
+            ":param t_end: final time (s)\n"
+            ":param x0: 60 initial metabolite concentrations (mM)\n"
+            ":param rel_tol: relative tolerance for the integrator\n"
+            ":param abs_tol: absolute tolerance for the integrator\n"
+            ":returns: a :class:`SimulationResult`");
+    bp::def("gcgn", &gcgn_py, (bp::arg("v")),
+            "Return the nitrogen-fixation efficiency gC/gN for a flux vector.");
 
-    bp::def("metabolite_names", &metabolite_names_py);
-    bp::def("reaction_names", &reaction_names_py);
-    bp::def("vmax_names", &vmax_names_py);
-    bp::def("param_names", &param_names_py);
+    bp::def("metabolite_names", &metabolite_names_py,
+            "Return the metabolite names in State index order.");
+    bp::def("reaction_names", &reaction_names_py,
+            "Return the reaction names in Flux index order.");
+    bp::def("vmax_names", &vmax_names_py,
+            "Return the Vmax field names in values() order.");
+    bp::def("param_names", &param_names_py,
+            "Return the Params field names in values() order.");
 }

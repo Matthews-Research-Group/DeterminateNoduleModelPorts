@@ -11,6 +11,9 @@ cpp/build-consumer/
 cpp/install/
 python/build/
 
+# Documentation build
+docs/_build/
+
 # Python
 __pycache__/
 *.py[cod]

@@ -3,9 +3,20 @@
 #include <array>
 #include <cstddef>
 
+/**
+ * @file vmaxvalues.hpp
+ * @brief Maximal reaction rates (Vmax) of the determinate nodule model.
+ */
+
 namespace nodmodel {
 
-// Representative Vmax values (mM/s), mirroring MATLAB Vmaxvalues().
+/**
+ * @brief Maximal reaction rates for every reaction in the model (mM/s).
+ *
+ * Field names match the MATLAB `Vmaxvalues()` struct; each member is the
+ * maximal rate of the reaction with the same name. Use vmax_values() to get
+ * the members in a fixed, nameable order.
+ */
 struct Vmax {
     double HKI;
     double PGI;
@@ -78,9 +89,23 @@ struct Vmax {
 
 inline constexpr std::size_t kNumVmax = 67;
 
+/**
+ * @brief Return the representative Vmax set used by the model.
+ * @return A fully populated Vmax struct (mM/s).
+ */
 Vmax vmaxvalues();
 
+/**
+ * @brief Field names of Vmax, in vmax_values() order.
+ * @return Reference to the fixed array of `kNumVmax` names.
+ */
 const std::array<const char*, kNumVmax>& vmax_names();
+
+/**
+ * @brief Flatten a Vmax struct into a fixed-order array.
+ * @param vmax Struct to flatten.
+ * @return Values ordered exactly like vmax_names().
+ */
 std::array<double, kNumVmax> vmax_values(const Vmax& vmax);
 
 }  // namespace nodmodel
