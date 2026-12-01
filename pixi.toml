@@ -28,6 +28,12 @@ sphinx = ">=7.2,<9"
 breathe = ">=5"
 sphinx-rtd-theme = "*"
 
+[feature.matlab.tasks]
+test = {
+    description = "Run the MATLAB test suite (set MATLAB_BIN if matlab is not on PATH)",
+    cmd = "bash scripts/run_matlab_tests.sh",
+}
+
 [feature.cpp.tasks]
 configure = {
     description = "Configure the C++ package",
@@ -129,6 +135,7 @@ test = {
 [tasks]
 test-all = {
     depends-on = [
+        { task = "test", environment = "matlab" },
         { task = "test", environment = "cpp" },
         { task = "consumer-test", environment = "cpp" },
         { task = "test", environment = "python" },
@@ -143,7 +150,8 @@ docs = {
 }
 
 [environments]
+matlab = { features = ["matlab"], solve-group = "default" }
 cpp = { features = ["cpp"], solve-group = "default" }
 python = { features = ["python"], solve-group = "default" }
 docs = { features = ["python", "docs"], solve-group = "default" }
-default = { features = ["cpp", "python"], solve-group = "default" }
+default = { features = ["matlab", "cpp", "python"], solve-group = "default" }
