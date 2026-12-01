@@ -8,11 +8,11 @@ function results = run_tests(varargin)
 %   unit test framework and prints a summary table.
 
     here = fileparts(mfilename('fullpath'));
-    addpath(fullfile(here, 'kineticmodel'));
-    addpath(fullfile(here, 'tests', 'test_kineticmodel'));
+    addpath(fullfile(here, '..', 'kineticmodel'));
+    addpath(fullfile(here, 'test_kineticmodel'));
 
     suite = matlab.unittest.TestSuite.fromFolder(...
-        fullfile(here, 'tests', 'test_kineticmodel'));
+        fullfile(here, 'test_kineticmodel'));
 
     runner = matlab.unittest.TestRunner.withTextOutput(varargin{:});
     results = runner.run(suite);

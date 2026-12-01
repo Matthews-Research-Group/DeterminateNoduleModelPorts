@@ -29,9 +29,15 @@ breathe = ">=5"
 sphinx-rtd-theme = "*"
 
 [feature.matlab.tasks]
+checkout = {
+    description = "Ensure that the MATLAB submodule is initialized",
+    cmd = "git submodule update --init",
+    outputs = ["matlab/tests/run_matlab_tests.sh"],
+}
 test = {
     description = "Run the MATLAB test suite (set MATLAB_BIN if matlab is not on PATH)",
-    cmd = "bash scripts/run_matlab_tests.sh",
+    cmd = "bash matlab/tests/run_matlab_tests.sh",
+    depends-on = ["checkout"],
 }
 
 [feature.cpp.tasks]

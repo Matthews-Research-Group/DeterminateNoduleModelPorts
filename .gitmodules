@@ -1,0 +1,5 @@
+[submodule "matlab"]
+	path = matlab
+	branch = cpp
+	url = https://github.com/langmm/DeterminateNoduleModel
+	# url = https://github.com/Matthews-Research-Group/DeterminateNoduleModel

@@ -20,8 +20,8 @@ Boost.Python, Python, Doxygen and Sphinx) is `pixi <https://pixi.sh>`_:
 
 .. code-block:: console
 
-   git clone https://github.com/anomalyco/DeterminateNoduleModel.git
-   cd DeterminateNoduleModel
+   git clone https://github.com/Matthews-Research-Group/DeterminateNoduleModelPorts.git
+   cd DeterminateNoduleModelPorts
    pixi install
 
 

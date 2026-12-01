@@ -1,8 +1,8 @@
-# Determinate nodule kinetic model
+# Determinate nodule kinetic model C++/Python libraries
 
-Welcome! 👋  
+<!--intro-start-->
 
-This GitHub contains supporting information for the following publication:
+This GitHub repository contains C++/Python ports of the [MATLAB Determinate nodule kinetic model](https://github.com/Matthews-Research-Group/DeterminateNoduleModel) released for the following publication:
 
 ### Kinetic model of a determinate nodule reveals plant metabolic characteristics for more efficient nitrogen fixation symbiosis
 
@@ -12,21 +12,19 @@ Author: rourouj2@illinois.edu
 
 ---
 
-## 📂 Description 
-This archive contains all the scripts required to construct the model and perform the simulations described in the publication, and reproduce figures in the main context and supplemental information. 
+<!--intro-end-->
 
-**💻 kinetic model**: Source code and parameters for the original model.
+## Contents
+This repository includes two packages: a C++ package and a Python C++ extension package that wraps the C++ package.
+
+**cpp**: Source code, cmake packaging, and tests for the C++ port of the model.
   
-**💾 data**: Contains all datasets required to replicate the results presented in the paper.
+**python**: Source code, Python packaging, and tests for the Python port of the model created as a Python C++ extension built from the same core as the C++ port.
   
-**📊 reproduce**: This directory contains scripts for generating figures and performing statistical analyses.
-- **Parameter space exploration**: To explore the parameter space of the model featured in **Figure S1**, run the command `sbatch run_explore_params.sh` in each sampling repository. The script will automatically create a directory named **ODE_results** to store all sampling and simulation data.
-- **Main_figures.m**: Generates all figures presented in the main text of the paper.
-- **SI_figures.m**: Generates all figures included in the Supplementary Information.
+**matlab**: Git submodule pointing to the [repository](https://github.com/Matthews-Research-Group/DeterminateNoduleModel) containing the source code and tests for the original MATLAB model. This repository serves as the source of truth for all rate laws and parameters reproduced in the C++ and Python ports. This directory will only be populated if `--recurse-submodules` is passed when cloning this repository or if you run `git submodule update --init` within the repository after cloning without the `--recurse-submodules` option.
 
 ---
 
-## 🛠️ System requirements
-MATLAB_R2023a, MATLAB toolbox, and HPC (Biocluster is used here) are required. If you are using a different version or operating system, some functions or toolbox features might be incompatible. Please adjust the source code accordingly to match your specific environment.
-
+## Documentation
+Additional documentation on the C++/Python ports can be found [here](https://Matthews-Research-Group.github.io/DeterminateNoduleModelPorts)
 

@@ -8,7 +8,7 @@ set -euo pipefail
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 root="$(dirname "$here")"
-cd "$root"
+cd "$here"
 
 matlab_bin="${MATLAB_BIN:-}"
 if [[ -z "$matlab_bin" ]] && command -v matlab >/dev/null 2>&1; then
