@@ -12,6 +12,9 @@ ninja = "*"
 cxx-compiler = "*"
 gsl = ">=2.7"
 
+[feature.matlab.dependencies]
+git = "*"
+
 [feature.cpp.dependencies]
 catch2 = ">=3.4"
 
@@ -27,12 +30,22 @@ doxygen = "*"
 sphinx = ">=7.2,<9"
 breathe = ">=5"
 sphinx-rtd-theme = "*"
+myst-parser = "*"
+
+[feature.dev.dependencies]
+git = "*"
+git-cliff = "*"
 
 [feature.matlab.tasks]
 checkout = {
     description = "Ensure that the MATLAB submodule is initialized",
     cmd = "git submodule update --init",
     outputs = ["matlab/tests/run_matlab_tests.sh"],
+}
+update = {
+    description = "Update the matlab submodule",
+    cmd = "git submodule update --remote",
+    depends-on = ["checkout"],
 }
 test = {
     description = "Run the MATLAB test suite (set MATLAB_BIN if matlab is not on PATH)",
@@ -155,9 +168,25 @@ docs = {
     default-environment = "docs",
 }
 
+[feature.dev.tasks]
+setup-hooks = {
+    description = "Enable the tracked git hooks in githooks/",
+    cmd = "git config core.hooksPath githooks",
+}
+changelog = {
+    # cmd = "git-cliff --unreleased --bump --prepend",
+    # Update to next
+    cmd = "git-cliff 7fbeebb09a58e7c9a68318a8c97c42ad5d8d0fd1..HEAD --bump --prepend",
+    description = "Update the change log",
+}
+# build-conda = {
+#     cmd = "pixi publish --path conda.recipe --target-dir build-conda",
+#     description = "Build the conda package with pixi publish"
+# }
+
 [environments]
 matlab = { features = ["matlab"], solve-group = "default" }
 cpp = { features = ["cpp"], solve-group = "default" }
 python = { features = ["python"], solve-group = "default" }
 docs = { features = ["python", "docs"], solve-group = "default" }
-default = { features = ["matlab", "cpp", "python"], solve-group = "default" }
+default = { features = ["dev", "matlab", "cpp", "python"], solve-group = "default" }

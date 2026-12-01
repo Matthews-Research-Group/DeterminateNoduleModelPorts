@@ -4,22 +4,30 @@ build-backend = "scikit_build_core.build"
 
 [project]
 name = "determinate_nodule_model"
+readme = "../README.md"
 version = "0.1.0"
 description = "Python bindings for the determinate nodule kinetic model"
 requires-python = ">=3.11"
-license = { text = "MIT" }
+license-files = ["LICEN[CS]E*"]
+license = "MIT"
 keywords = ["kinetic-model", "nodule", "simulation"]
 classifiers = [
   "Development Status :: 3 - Alpha",
   "Intended Audience :: Science/Research",
-  "License :: OSI Approved :: MIT License",
+  "Natural Language :: English",
   "Programming Language :: C++",
   "Programming Language :: Python :: 3",
   "Topic :: Scientific/Engineering :: Bio-Informatics",
 ]
 
 [project.urls]
-Homepage = "https://github.com/anomalyco/DeterminateNoduleModel"
+Homepage = "https://github.com/Matthews-Research-Group/DeterminateNoduleModelPorts"
+# TODO: Update this
+Documentation = "https://github.com/Matthews-Research-Group/DeterminateNoduleModelPorts"
+Repository = "https://github.com/Matthews-Research-Group/DeterminateNoduleModelPorts"
+Issues = "https://github.com/Matthews-Research-Group/DeterminateNoduleModelPorts/issues"
+# TODO: Set up change log
+# Changelog = "https://github.com/Matthews-Research-Group/DeterminateNoduleModelPorts/blob/main/CHANGELOG.md""
 
 [tool.scikit-build]
 minimum-version = "0.10"
