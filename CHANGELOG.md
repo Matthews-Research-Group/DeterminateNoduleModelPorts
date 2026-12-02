@@ -30,3 +30,4 @@ This project adheres to [Semantic Versioning](http://semver.org/).
 - Add CI workflows for the C++ and Python test suites and upload JUnit results
 - pixi environments/tasks for running tests and performing devops tasks (e.g. setting up hooks, managing submodule, building docs)
 - MATLAB model repo as a submodule (currently recursive to cpp branch)
+- Joint conda recipe in conda.recipe for C++ and Python packages with pixi task ``build-conda`` to build it and GHA workflow to test this

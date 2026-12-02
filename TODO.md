@@ -4,7 +4,6 @@ For MATLAB release
 - Fix tests on cpp
 - Add tests for creating Figure 1, Figure S2
 - Synchronize tests from cpp to matlab-only-packaging
-  - Add tests/run_matlab_tests.sh and tests/run_tests.m
 - Split C++/Python into separate repository under Matthews-Research-Group
   - Add new git remote for new repo
   - Pull in changes from cpp branch to main on new repo

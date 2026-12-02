@@ -25,12 +25,18 @@ pytest = "*"
 pip = "*"
 scikit-build-core = ">=0.10"
 
+# [feature.python.pypi-dependencies]
+# determinate_nodule_model = { path = "./python", editable = true }
+
 [feature.docs.dependencies]
 doxygen = "*"
 sphinx = ">=7.2,<9"
-breathe = ">=5"
 sphinx-rtd-theme = "*"
+breathe = ">=5"
+sphinx-book-theme = "*"
+sphinx-copybutton = "*"
 myst-parser = "*"
+numpydoc = "*"
 
 [feature.dev.dependencies]
 git = "*"
@@ -174,9 +180,9 @@ setup-hooks = {
     cmd = "git config core.hooksPath githooks",
 }
 changelog = {
-    # cmd = "git-cliff --unreleased --bump --prepend",
+    cmd = "git-cliff --unreleased --bump --prepend",
     # Update to next
-    cmd = "git-cliff 7fbeebb09a58e7c9a68318a8c97c42ad5d8d0fd1..HEAD --bump --prepend",
+    # cmd = "git-cliff 7fbeebb09a58e7c9a68318a8c97c42ad5d8d0fd1..HEAD --bump --prepend",
     description = "Update the change log",
 }
 # build-conda = {
