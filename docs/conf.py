@@ -106,7 +106,7 @@ extlinks = {
 # numpydoc renders a docstring References section as a footnote-style citation,
 # which Sphinx flags as unreferenced because no inline [1] marker points at it.
 # The references are rendered correctly, so the warning is noise here.
-suppress_warnings = ["ref.citation"]
+suppress_warnings = ["ref.citation", "myst.header"]
 
 latex_documents = [
     (master_doc, f"{project}.tex", f"{project} Documentation", author, "manual"),
