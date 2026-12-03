@@ -12,17 +12,17 @@ endif()
 find_package(Python 3 COMPONENTS Interpreter Development.Module REQUIRED)
 find_package(boost_python REQUIRED)
 
-# Build the C++ model library (cpp/) without its Catch2 test suite or install
-# rules, so the wheel ships only the compiled extension.
-set(NODMODEL_BUILD_TESTS OFF CACHE BOOL "" FORCE)
-set(NODMODEL_INSTALL OFF CACHE BOOL "" FORCE)
-add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/../cpp ${CMAKE_BINARY_DIR}/cpp)
+find_package(determinate_nodule_model REQUIRED)
 
 Python_add_library(_core MODULE WITH_SOABI
   src/bindings.cpp
 )
 target_include_directories(_core PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
-target_link_libraries(_core PRIVATE nodmodel Boost::python)
+target_link_libraries(
+  _core PRIVATE
+  determinate_nodule_model::nodmodel
+  Boost::python
+)
 
 # scikit-build-core / pip turn this into determinate_nodule_model/_core*.so.
 install(TARGETS _core LIBRARY DESTINATION determinate_nodule_model)

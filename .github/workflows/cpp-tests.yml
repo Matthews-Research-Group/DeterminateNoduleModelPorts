@@ -33,10 +33,10 @@ jobs:
           cache-write: ${{ github.ref == 'refs/heads/main' }}
 
       - name: Run C++ tests
-        run: pixi run -e cpp test
+        run: pixi run -e cpp test-cpp
 
       - name: Install package and verify find_package
-        run: pixi run -e cpp consumer-test
+        run: pixi run -e cpp test-cpp-consumer
 
       - name: Upload test results
         if: always()

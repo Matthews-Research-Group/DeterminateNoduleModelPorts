@@ -11,6 +11,7 @@ cmake -B conda_build -S %SRC_DIR%/cpp ^
       -G Ninja ^
       -D CMAKE_VERBOSE_MAKEFILE:BOOL=ON ^
       -D CMAKE_MESSAGE_LOG_LEVEL:STRING=DEBUG ^
+      -D NODMODEL_BUILD_TESTS:BOOL=OFF ^
       %CMAKE_ARGS% || goto :error
 cmake --build conda_build -j%CPU_COUNT% || goto :error
 rem cmake --build conda_build || goto :error

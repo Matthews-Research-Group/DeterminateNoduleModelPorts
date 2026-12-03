@@ -33,7 +33,7 @@ jobs:
           cache-write: ${{ github.ref == 'refs/heads/main' }}
 
       - name: Run the Python tests
-        run: pixi run -e python test
+        run: pixi run -e python test-python
 
       - name: Upload test results
         if: always()

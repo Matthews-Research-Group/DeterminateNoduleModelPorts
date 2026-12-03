@@ -43,26 +43,26 @@ git = "*"
 git-cliff = "*"
 
 [feature.matlab.tasks]
-checkout = {
+checkout-matlab = {
     description = "Ensure that the MATLAB submodule is initialized",
     cmd = "git submodule update --init",
     outputs = ["matlab/tests/run_matlab_tests.sh"],
 }
-update = {
+update-matlab = {
     description = "Update the matlab submodule",
     cmd = "git submodule update --remote",
     depends-on = ["checkout"],
 }
-test = {
+test-matlab = {
     description = "Run the MATLAB test suite (set MATLAB_BIN if matlab is not on PATH)",
     cmd = "bash matlab/tests/run_matlab_tests.sh",
-    depends-on = ["checkout"],
+    depends-on = ["checkout-matlab"],
 }
 
 [feature.cpp.tasks]
-configure = {
+configure-cpp = {
     description = "Configure the C++ package",
-    cmd = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release",
+    cmd = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH=$CONDA_PREFIX",
     cwd = "cpp",
     inputs = [
         "cpp/CMakeLists.txt",
@@ -70,57 +70,45 @@ configure = {
         "cpp/include/**",
         "cpp/apps/**",
     ],
-    default-environment = "cpp",
+    outputs = ["cpp/build/libnodmodel.dylib"],
 }
-build = {
+build-cpp = {
     description = "Build the C++ package",
     cmd = "cmake --build build",
     cwd = "cpp",
-    depends-on = [
-        { task = "configure", environment = "cpp" },
-    ],
-    default-environment = "cpp",
+    depends-on = ["configure-cpp"],
 }
-test = {
+test-cpp = {
     description = "Test the C++ package",
     cmd = "ctest --test-dir build --output-on-failure --output-junit test-results.xml",
     cwd = "cpp",
-    depends-on = [
-        { task = "build", environment = "cpp" },
-    ],
-    default-environment = "cpp",
+    depends-on = ["build-cpp"],
 }
-run = {
+run-cpp = {
     description = "Run the C++ package",
     cmd = "./build/nodmodel_run",
     cwd = "cpp",
-    depends-on = [
-        { task = "build", environment = "cpp" },
-    ],
-    default-environment = "cpp",
+    depends-on = ["build-cpp"],
 }
-install = {
+install-cpp = {
     description = "Install the C++ package",
     cmd = "cmake --install build",
     cwd = "cpp",
-    depends-on = [
-        { task = "build", environment = "cpp" },
-    ],
-    default-environment = "cpp",
+    depends-on = ["build-cpp"],
 }
-consumer-test = {
+test-cpp-consumer = {
     cmd = "bash tools/verify_package.sh",
     cwd = "cpp",
-    depends-on = [
-        { task = "build", environment = "cpp" },
-    ],
-    default-environment = "cpp",
+    depends-on = ["build-cpp"],
 }
 
+[feature.python.activation.env]
+SKBUILD_CMAKE_DEFINE = "CMAKE_PREFIX_PATH=$CONDA_PREFIX"
+
 [feature.python.tasks]
-configure = {
+configure-python = {
     description = "Configure the Python package",
-    cmd = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release",
+    cmd = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH=$CONDA_PREFIX",
     cwd = "python",
     inputs = [
         "python/CMakeLists.txt",
@@ -129,41 +117,65 @@ configure = {
         "cpp/src/**",
         "cpp/include/**",
     ],
-    default-environment = "python",
+    args = [
+      {
+        arg = "prefix",
+        default = "$CONDA_PREFIX",
+      },
+    ],
+    depends-on = [
+      {
+        task = "install-cpp",
+        args = [
+            "--prefix",
+            # Expand the variable if it was provided escaped
+            "{% if prefix[0] == '$' %}'{{ prefix }}'{% else %}{{ prefix }}{% endif %}"
+        ],
+      },
+    ],
 }
-build = {
+build-python = {
     description = "Build the Python package",
     cmd = "cmake --build build",
     cwd = "python",
-    depends-on = [
-        { task = "configure", environment = "python" },
-    ],
-    default-environment = "python",
+    depends-on = ["configure-python"],
 }
-install = {
-    description = "Description the Python package",
+install-python = {
+    description = "Install the Python package",
     cmd = "python -m pip install --no-build-isolation --no-deps --force-reinstall .",
     cwd = "python",
-    default-environment = "python",
+    args = [
+      {
+        arg = "prefix",
+        default = "$CONDA_PREFIX",
+      },
+    ],
+    depends-on = [
+      {
+        task = "install-cpp",
+        args = [
+            "--prefix",
+            # Expand the variable if it was provided escaped
+            "{% if prefix[0] == '$' %}'{{ prefix }}'{% else %}{{ prefix }}{% endif %}"
+        ],
+      },
+    ],
 }
-test = {
+test-python = {
+    description = "Test the Python package",
     cmd = "pytest",
     cwd = "python",
-    depends-on = [
-        { task = "install", environment = "python" },
-    ],
-    default-environment = "python",
+    depends-on = ["install-python"],
     # cmd = "python -m pytest python/tests -q --junitxml=python/build/test-results.xml",
-    # depends-on = ["python-build", "python-install"]
 }
 
 [tasks]
 test-all = {
     depends-on = [
-        { task = "test", environment = "matlab" },
-        { task = "test", environment = "cpp" },
-        { task = "consumer-test", environment = "cpp" },
-        { task = "test", environment = "python" },
+        { task = "test-matlab", environment = "matlab" },
+        { task = "test-cpp", environment = "cpp" },
+        { task = "test-cpp-consumer", environment = "cpp" },
+        { task = "test-python", environment = "python" },
     ]
 }
 update-version = {
@@ -175,7 +187,12 @@ update-version = {
 [feature.docs.tasks]
 docs = {
     description = "Build the HTML documentation with Doxygen and Sphinx",
-    cmd = "bash docs/build.sh",
+    cmd = """
+mkdir -p docs/_build
+doxygen docs/Doxyfile
+sphinx-build -b html -W docs docs/_build/html
+""",
+    depends-on = ["install-python"],
     default-environment = "docs",
 }
 
@@ -190,14 +207,24 @@ changelog = {
     # cmd = "git-cliff 7fbeebb09a58e7c9a68318a8c97c42ad5d8d0fd1..HEAD --bump --prepend",
     description = "Update the change log",
 }
-build-conda = {
+
+[feature.build-conda.dependencies]
+rattler-build = "*"
+
+[feature.build-conda.tasks]
+build-conda-publish = {
     cmd = "pixi publish --path conda.recipe --target-dir build-conda",
-    description = "Build the conda package with pixi publish"
+    description = "Build the conda package with pixi publish (does not run tests)"
+}
+build-conda = {
+    cmd = "pixi exec --spec rattler-build -- rattler-build build --recipe conda.recipe --output-dir build-conda",
+    description = "Build the conda package with pixi exec"
 }
 
 [environments]
 matlab = { features = ["matlab"], solve-group = "default" }
 cpp = { features = ["cpp"], solve-group = "default" }
-python = { features = ["python"], solve-group = "default" }
-docs = { features = ["python", "docs"], solve-group = "default" }
+python = { features = ["cpp", "python"], solve-group = "default" }
+docs = { features = ["cpp", "python", "docs"], solve-group = "default" }
+build-conda = { features = ["build-conda"] }
 default = { features = ["dev", "matlab", "cpp", "python"], solve-group = "default" }

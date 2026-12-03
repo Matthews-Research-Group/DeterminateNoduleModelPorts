@@ -22,9 +22,7 @@ classifiers = [
 
 [project.urls]
 Homepage = "https://github.com/Matthews-Research-Group/DeterminateNoduleModelPorts"
-# TODO: Update this
 Documentation = "https://Matthews-Research-Group.github.io/DeterminateNoduleModelPorts"
-# Documentation = "https://github.com/Matthews-Research-Group/DeterminateNoduleModelPorts"
 Repository = "https://github.com/Matthews-Research-Group/DeterminateNoduleModelPorts"
 Issues = "https://github.com/Matthews-Research-Group/DeterminateNoduleModelPorts/issues"
 # TODO: Set up change log
