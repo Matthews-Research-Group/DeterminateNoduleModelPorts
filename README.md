@@ -4,9 +4,7 @@
 
 This GitHub repository contains C++/Python ports of the [MATLAB Determinate nodule kinetic model](https://github.com/Matthews-Research-Group/DeterminateNoduleModel) released for the following publication:
 
-### Kinetic model of a determinate nodule reveals plant metabolic characteristics for more efficient nitrogen fixation symbiosis
-
-by **Rourou Ji, Joshua A.M. Kaste, and Megan L. Matthews**
+Rourou Ji, Joshua A.M. Kaste, Megan L. Matthews, [Kinetic model of a determinate legume root nodule reveals plant metabolic characteristics for more efficient nitrogen fixation symbiosis](https://www.sciencedirect.com/science/article/pii/S1096717626001485), Metabolic Engineering, Volume 99, 2027, 102553, ISSN 1096-7176, https://doi.org/10.1016/j.ymben.2026.102553.
    
 Author: rourouj2@illinois.edu
 

@@ -1,0 +1,168 @@
+# Update `scripts/update_version.py` to also update the version in `conda.recipe/recipe.yaml`
+schema_version: 1
+
+context:
+  name: "determinate_nodule_model"
+  version: "1.0.0"
+  build_number: 0
+
+recipe:
+  name: ${{ name|lower }}
+  version: ${{ version }}
+
+source:
+  path: ../
+
+build:
+  number: ${{ build_number }}
+  string: v${{ version | version_to_buildstring }}_py${{ python | version_to_buildstring }}_h${{ hash }}_${{ build_number }}
+
+outputs:
+  - package:
+      name: determinate_nodule_model_cxx
+    build:
+      script:
+        env:
+          CMAKE_GENERATOR: Ninja
+        file: build
+    requirements:
+      run_exports:
+        - ${{ pin_subpackage('determinate_nodule_model_cxx', exact=True) }}
+      build:
+        - ${{ stdlib('c') }}
+        - ${{ compiler('c') }}
+        - ${{ compiler('cxx') }}
+        - cmake >=3.25
+        - ninja
+      host:
+        - gsl >=2.7
+    tests:
+      - package_contents:
+          files:
+            - if: win
+              then:
+                - Library/cmake/determinate_nodule_modelConfig.cmake
+                - Library/cmake/determinate_nodule_model/determinate_nodule_modelConfigVersion.cmake
+                - Library/cmake/determinate_nodule_model/determinate_nodule_modelTargets.cmake
+                - Library/cmake/determinate_nodule_model/determinate_nodule_modelTargets-release.cmake
+                - Library/lib/nodmodel.lib
+                # - Library/bin/nodmodel.dll
+            - if: unix
+              then:
+                - lib/cmake/determinate_nodule_model/determinate_nodule_modelConfig.cmake
+                - lib/cmake/determinate_nodule_model/determinate_nodule_modelConfigVersion.cmake
+                - lib/cmake/determinate_nodule_model/determinate_nodule_modelTargets.cmake
+                - lib/cmake/determinate_nodule_model/determinate_nodule_modelTargets-release.cmake
+          lib:
+            - nodmodel
+          include:
+            - nodmodel/nodmodel.hpp
+      - script:
+          env:
+            CMAKE_GENERATOR: Ninja
+          file: tests/run_test
+        requirements:
+          run:
+            - ${{ stdlib('c') }}
+            - ${{ compiler('c') }}
+            - ${{ compiler('cxx') }}
+            - cmake
+            - ninja
+        files:
+          source:
+            - cpp/tests/consumer
+        
+  - package:
+      name: determinate_nodule_model_python
+    build:
+      string: v${{ version | version_to_buildstring }}_py${{ python | version_to_buildstring }}_h${{ hash }}_${{ build_number }}
+      script:
+        env:
+          CMAKE_GENERATOR: Ninja
+        content: ${{ PYTHON }} -m pip install ./python --no-deps --ignore-installed -vv
+    requirements:
+      build:
+        - if: build_platform != host_platform
+          then:
+            - cross-python_${{ host_platform }}
+            - numpy
+            - python
+            - if: match(python, ">=3.15")
+              then: libpython
+        - cmake >=3.25
+        - ninja
+        - ${{ stdlib('c') }}
+        - ${{ compiler('c') }}
+        - ${{ compiler('cxx') }}
+      host:
+        - gsl >=2.7
+        - libboost-python-devel
+        - scikit-build-core
+        - pip
+        - python
+        - if: match(python, ">=3.15")
+          then: libpython
+      run:
+        - python
+    tests:
+      - python:
+          imports:
+            - libboost-python-devel
+      - script:
+          - pytest -sv python/tests
+        requirements:
+          run:
+            - pytest
+        files:
+          source:
+            - cpp/tests/reference/
+            - python/tests/
+
+  - package:
+      name: determinate_nodule_model
+    build:
+      script:
+    requirements:
+      run:
+        - ${{ pin_subpackage('determinate_nodule_model_cxx', exact=True) }}
+        - ${{ pin_subpackage('determinate_nodule_model_python', exact=True) }}
+    tests:
+      - python:
+          imports:
+            - determinate_nodule_model
+      - script:
+          env:
+            CMAKE_GENERATOR: Ninja
+          file: tests/run_test
+        requirements:
+          run:
+            - flask
+            - ninja
+            - cmake
+            - ${{ stdlib('c') }}
+            - ${{ compiler('c') }}
+            - ${{ compiler('cxx') }}
+        files:
+          source:
+            - cpp/tests/consumer
+
+about:
+  homepage: https://github.com/Matthews-Research-Group/DeterminateNoduleModelPorts
+  repository: https://github.com/Matthews-Research-Group/DeterminateNoduleModelPorts
+  license: MIT
+  license_family: MIT
+  license_file: LICENSE
+  summary: C++ and Python ports of the MATLAB kinetic model of a determinate nodule.
+  description: |
+    C++ and Python ports of the MATLAB kinetic model of a 
+    determinate nodule used by the publication Rourou Ji, Joshua
+    A.M. Kaste, Megan L. Matthews, "Kinetic model of
+    a determinate nodule reveals plant metabolic characteristics
+    for more efficient nitrogen fixation symbiosis", Metabolic
+    Engineering, Volume 99, 2027, 102553, ISSN 1096-7176,
+    10.1016/j.ymben.2026.102553.
+  documentation: https://Matthews-Research-Group.github.io/DeterminateNoduleModelPorts
+
+extra:
+  recipe-maintainers:
+    - langmm

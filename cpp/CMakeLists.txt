@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.25)
 project(determinate_nodule_model
-  VERSION 0.1.0
+  VERSION 1.0.0
   DESCRIPTION "Kinetic model of the determinate nodule (C++ port of kineticmodel/)"
   LANGUAGES CXX
 )
@@ -18,7 +18,7 @@ include(CMakePackageConfigHelpers)
 
 find_package(GSL REQUIRED)
 
-add_library(nodmodel
+add_library(nodmodel SHARED
   src/vmaxvalues.cpp
   src/struct_accessors.cpp
   src/kineticparams.cpp

@@ -5,7 +5,7 @@ build-backend = "scikit_build_core.build"
 [project]
 name = "determinate_nodule_model"
 readme = "../README.md"
-version = "0.1.0"
+version = "1.0.0"
 description = "Python bindings for the determinate nodule kinetic model"
 requires-python = ">=3.11"
 license-files = ["LICEN[CS]E*"]
@@ -23,7 +23,8 @@ classifiers = [
 [project.urls]
 Homepage = "https://github.com/Matthews-Research-Group/DeterminateNoduleModelPorts"
 # TODO: Update this
-Documentation = "https://github.com/Matthews-Research-Group/DeterminateNoduleModelPorts"
+Documentation = "https://Matthews-Research-Group.github.io/DeterminateNoduleModelPorts"
+# Documentation = "https://github.com/Matthews-Research-Group/DeterminateNoduleModelPorts"
 Repository = "https://github.com/Matthews-Research-Group/DeterminateNoduleModelPorts"
 Issues = "https://github.com/Matthews-Research-Group/DeterminateNoduleModelPorts/issues"
 # TODO: Set up change log

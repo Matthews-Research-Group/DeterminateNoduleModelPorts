@@ -14,7 +14,7 @@ github_repo_url = f"https://github.com/{github_org}/{project}"
 try:
     release = _version(python_project)
 except Exception:
-    release = "0.1.0"
+    release = "1.0.0"
 version = ".".join(release.split(".")[:2])
 
 here = Path(__file__).resolve().parent

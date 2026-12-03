@@ -5,6 +5,9 @@
 # pixi environment
 .pixi/
 
+# Conda build tree
+build-conda/
+
 # CMake build tree
 cpp/build/
 cpp/build-consumer/
