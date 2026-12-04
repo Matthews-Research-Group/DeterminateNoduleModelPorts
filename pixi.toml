@@ -24,6 +24,7 @@ libboost-python-devel = "*"
 pytest = "*"
 pip = "*"
 scikit-build-core = ">=0.10"
+python-build = "*"
 
 # [feature.python.pypi-dependencies]
 # determinate_nodule_model = { path = "./python", editable = true }
@@ -70,13 +71,21 @@ configure-cpp = {
         "cpp/include/**",
         "cpp/apps/**",
     ],
-    outputs = ["cpp/build/libnodmodel.dylib"],
+    outputs = [
+        "cpp/build/CMakeCache.txt",
+    ],
 }
 build-cpp = {
     description = "Build the C++ package",
     cmd = "cmake --build build",
     cwd = "cpp",
     depends-on = ["configure-cpp"],
+    inputs = [
+        "cpp/build/CMakeCache.txt",
+    ],
+    outputs = [
+      "cpp/build/nodmodel_run*",
+    ],
 }
 test-cpp = {
     description = "Test the C++ package",
@@ -92,7 +101,7 @@ run-cpp = {
 }
 install-cpp = {
     description = "Install the C++ package",
-    cmd = "cmake --install build",
+    cmd = "cmake --install build --prefix=$CONDA_PREFIX",
     cwd = "cpp",
     depends-on = ["build-cpp"],
 }
@@ -117,22 +126,6 @@ configure-python = {
         "cpp/src/**",
         "cpp/include/**",
     ],
-    args = [
-      {
-        arg = "prefix",
-        default = "$CONDA_PREFIX",
-      },
-    ],
-    depends-on = [
-      {
-        task = "install-cpp",
-        args = [
-            "--prefix",
-            # Expand the variable if it was provided escaped
-            "{% if prefix[0] == '$' %}'{{ prefix }}'{% else %}{{ prefix }}{% endif %}"
-        ],
-      },
-    ],
 }
 build-python = {
     description = "Build the Python package",
@@ -140,26 +133,13 @@ build-python = {
     cwd = "python",
     depends-on = ["configure-python"],
 }
+build-python-wheel = {
+    description = "Build the Python package wheel",
+    cmd = "python -m build",
+}
 install-python = {
     description = "Install the Python package",
     cmd = "python -m pip install --no-build-isolation --no-deps --force-reinstall .",
-    cwd = "python",
-    args = [
-      {
-        arg = "prefix",
-        default = "$CONDA_PREFIX",
-      },
-    ],
-    depends-on = [
-      {
-        task = "install-cpp",
-        args = [
-            "--prefix",
-            # Expand the variable if it was provided escaped
-            "{% if prefix[0] == '$' %}'{{ prefix }}'{% else %}{{ prefix }}{% endif %}"
-        ],
-      },
-    ],
 }
 test-python = {
     description = "Test the Python package",
@@ -172,10 +152,10 @@ test-python = {
 [tasks]
 test-all = {
     depends-on = [
-        { task = "test-matlab", environment = "matlab" },
-        { task = "test-cpp", environment = "cpp" },
-        { task = "test-cpp-consumer", environment = "cpp" },
-        { task = "test-python", environment = "python" },
+        "test-matlab",
+        "test-cpp",
+        "test-cpp-consumer",
+        "test-python"
     ]
 }
 update-version = {
@@ -192,7 +172,9 @@ mkdir -p docs/_build
 doxygen docs/Doxyfile
 sphinx-build -b html -W docs docs/_build/html
 """,
-    depends-on = ["install-python"],
+    depends-on = [
+      { task = "install-python", environment = "docs" },
+    ],
     default-environment = "docs",
 }
 

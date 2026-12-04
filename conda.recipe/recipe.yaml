@@ -95,7 +95,7 @@ outputs:
         - ${{ compiler('c') }}
         - ${{ compiler('cxx') }}
       host:
-        - determinate_nodule_model_cxx
+        - gsl >=2.7
         - libboost-python-devel
         - scikit-build-core
         - pip

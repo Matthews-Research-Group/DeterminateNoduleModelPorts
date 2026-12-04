@@ -4,7 +4,7 @@ build-backend = "scikit_build_core.build"
 
 [project]
 name = "determinate_nodule_model"
-readme = "../README.md"
+readme = "README.md"
 version = "1.0.0"
 description = "Python bindings for the determinate nodule kinetic model"
 requires-python = ">=3.11"
@@ -25,9 +25,13 @@ Homepage = "https://github.com/Matthews-Research-Group/DeterminateNoduleModelPor
 Documentation = "https://Matthews-Research-Group.github.io/DeterminateNoduleModelPorts"
 Repository = "https://github.com/Matthews-Research-Group/DeterminateNoduleModelPorts"
 Issues = "https://github.com/Matthews-Research-Group/DeterminateNoduleModelPorts/issues"
-# TODO: Set up change log
-# Changelog = "https://github.com/Matthews-Research-Group/DeterminateNoduleModelPorts/blob/main/CHANGELOG.md""
+Changelog = "https://github.com/Matthews-Research-Group/DeterminateNoduleModelPorts/blob/main/CHANGELOG.md"
 
 [tool.scikit-build]
 minimum-version = "0.10"
-wheel.packages = ["determinate_nodule_model"]
+cmake.source-dir = "python"
+wheel.packages = ["python/determinate_nodule_model"]
+build.verbose = true
+editable.verbose = true
+cmake.build-type = "Release"
+cmake.args = ["-G", "Ninja"]

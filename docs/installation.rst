@@ -32,14 +32,14 @@ Build the library, the ``nodmodel_run`` command-line tool and the test suite:
 
 .. code-block:: console
 
-   pixi run -e cpp build
-   pixi run -e cpp test
+   pixi run -e cpp build-cpp
+   pixi run -e cpp test-cpp
 
 Install into a local prefix and consume it from another CMake project:
 
 .. code-block:: console
 
-   cmake --install cpp/build --prefix cpp/install
+   pixi run -e cpp install-cpp --prefix cpp/install
 
 .. code-block:: cmake
 
@@ -47,8 +47,8 @@ Install into a local prefix and consume it from another CMake project:
    target_link_libraries(my_app PRIVATE determinate_nodule_model::nodmodel)
 
 Configure the consuming project with
-``-DCMAKE_PREFIX_PATH=/path/to/DeterminateNoduleModel/cpp/install``. The
-``pixi run -e cpp consumer-test`` task performs exactly this check
+``-DCMAKE_PREFIX_PATH=/path/to/DeterminateNoduleModelPorts/cpp/install``. The
+``pixi run -e cpp test-cpp-consumer`` task performs exactly this check
 automatically.
 
 The only transitive dependency is GSL, which the installed package config
@@ -62,13 +62,13 @@ drives CMake, so Boost.Python, GSL, CMake and Ninja must be available):
 
 .. code-block:: console
 
-   pixi run -e python install
+   pixi run -e python install-python
 
 Equivalently, from an environment that already provides those dependencies:
 
 .. code-block:: console
 
-   pip install ./python
+   pip install .
 
 Verify the import:
 
@@ -80,7 +80,7 @@ Run the Python test suite with:
 
 .. code-block:: console
 
-   pixi run -e python test
+   pixi run -e python test-python
 
 
 Building this documentation

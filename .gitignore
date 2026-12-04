@@ -2,6 +2,9 @@
 *.asv
 *~
 
+# Copy created for build
+python/README.md
+
 # pixi environment
 .pixi/
 
