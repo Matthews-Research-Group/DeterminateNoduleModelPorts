@@ -96,16 +96,16 @@ jobs:
         name: Set up QEMU
 
       - name: Build wheels
-        uses: pypa/cibuildwheel@v4.1.0
+        uses: pypa/cibuildwheel@v4.3.5
         env:
           CIBW_ARCHS_LINUX: ${{ matrix.arch }}
           CIBW_ARCHS_MACOS: ${{ matrix.arch }}
-          CIBW_TEST_REQUIRES: "pytest"
-          CIBW_TEST_COMMAND: "pytest -sv {project}/python/tests"
-          CIBW_SKIP: "cp38* cp39* cp310-manylinux_i686 cp311-manylinux_i686 cp312-manylinux_i686 *-musllinux_*"
-          # Skip tests on emulated hardware, take too long or not supported
-          CIBW_TEST_SKIP: "*-*linux_{aarch64,ppc64le} *-macosx_*:arm64"
-          CIBW_ENABLE: cpython-prerelease
+          # CIBW_TEST_REQUIRES: "pytest"
+          # CIBW_TEST_COMMAND: "pytest -sv {project}/python/tests"
+          # CIBW_SKIP: "cp39* cp310-manylinux_i686 cp311-manylinux_i686 cp312-manylinux_i686 *-musllinux_*"
+          # # Skip tests on emulated hardware, take too long or not supported
+          # CIBW_TEST_SKIP: "*-*linux_{aarch64,ppc64le} *-macosx_*:arm64"
+          # CIBW_ENABLE: cpython-prerelease
 
       # - name: Upload artifacts
       #   uses: actions/upload-artifact@v7

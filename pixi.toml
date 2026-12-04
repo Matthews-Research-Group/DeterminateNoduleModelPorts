@@ -24,7 +24,10 @@ libboost-python-devel = "*"
 pytest = "*"
 pip = "*"
 scikit-build-core = ">=0.10"
+
+[feature.python-dev.dependencies]
 python-build = "*"
+# cibuildwheel = "*"
 
 # [feature.python.pypi-dependencies]
 # determinate_nodule_model = { path = "./python", editable = true }
@@ -139,7 +142,7 @@ SKBUILD_CMAKE_DEFINE = "CMAKE_PREFIX_PATH=$CONDA_PREFIX"
 
 [feature.python.tasks]
 configure-python = {
-    description = "Configure the Python package",
+    description = "Configure the Python package via cmake",
     cmd = "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH=$CONDA_PREFIX",
     cwd = "python",
     inputs = [
@@ -151,17 +154,13 @@ configure-python = {
     ],
 }
 build-python = {
-    description = "Build the Python package",
+    description = "Build the Python package via cmake",
     cmd = "cmake --build build",
     cwd = "python",
     depends-on = ["configure-python"],
 }
-build-python-dist = {
-    description = "Build the Python package sdist/wheel",
-    cmd = "python -m build",
-}
 install-python = {
-    description = "Install the Python package",
+    description = "Install the Python package using pip",
     cmd = "python -m pip install --no-build-isolation --no-deps --force-reinstall .",
 }
 test-python = {
@@ -171,6 +170,16 @@ test-python = {
     depends-on = ["install-python"],
     # cmd = "python -m pytest python/tests -q --junitxml=python/build/test-results.xml",
 }
+
+[feature.python-dev.tasks]
+build-python-dist = {
+    description = "Build the Python package sdist/wheel",
+    cmd = "python -m build",
+}
+# cibuildwheel = {
+#     description = "Build the Python package wheel using cibuildwheel",
+#     cmd = "cibuildwheel",
+# }
 
 [tasks]
 test-all = {
@@ -230,6 +239,7 @@ build-conda = {
 matlab = { features = ["matlab"], solve-group = "default" }
 cpp = { features = ["cpp"], solve-group = "default" }
 python = { features = ["cpp", "python"], solve-group = "default" }
+python-dev = { features = ["cpp", "python", "python-dev"] }
 docs = { features = ["cpp", "python", "docs"], solve-group = "default" }
 build-conda = { features = ["build-conda"] }
 default = { features = ["dev", "matlab", "cpp", "python"], solve-group = "default" }

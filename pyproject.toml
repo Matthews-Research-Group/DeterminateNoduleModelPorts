@@ -35,3 +35,25 @@ build.verbose = true
 editable.verbose = true
 cmake.build-type = "Release"
 cmake.args = ["-G", "Ninja"]
+
+[tool.cibuildwheel]
+test-requires = "pytest"
+test-command = "pytest -sv {project}/python/tests"
+# skip = "cp39* cp310-manylinux_i686 cp311-manylinux_i686 cp312-manylinux_i686 *-musllinux_*"
+# Skip tests on emulated hardware, take too long or not supported
+test-skip = "*-*linux_{aarch64,ppc64le} *-macosx_*:arm64"
+enable = "cpython-prerelease"
+
+# Install C++ dependencies
+# cmake, ninja?
+[tool.cibuildwheel.linux]
+before-all = "yum install -y boost-python3-devel gsl-devel || apt-get install -y libboost-python-dev libgsl-dev"
+
+[tool.cibuildwheel.osx]
+before-all = "brew install boost-python3 gsl"
+
+[tool.cibuildwheel.win]
+before-all = "vcpkg install boost-python:x64-windows gsl:x64-windows"
+
+[tool.cibuildwheel.windows.environment]
+CMAKE_TOOLCHAIN_FILE = "C:/vcpkg/scripts/buildsystems/vcpkg.cmake"
