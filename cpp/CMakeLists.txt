@@ -30,8 +30,12 @@ add_library(nodmodel SHARED
 add_library(determinate_nodule_model::nodmodel ALIAS nodmodel)
 
 # PIC so the static library can also be linked into a shared library (the
-# Boost.Python extension in python/).
-set_target_properties(nodmodel PROPERTIES POSITION_INDEPENDENT_CODE ON)
+# Boost.Python extension in python/) and export symbols on windows.
+set_target_properties(
+  nodmodel PROPERTIES
+  POSITION_INDEPENDENT_CODE ON
+  WINDOWS_EXPORT_ALL_SYMBOLS ON
+)
 
 target_include_directories(nodmodel PUBLIC
   $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>

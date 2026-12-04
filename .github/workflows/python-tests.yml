@@ -42,3 +42,6 @@ jobs:
           name: python-test-results-${{ matrix.os }}
           path: python/build/test-results.xml
           if-no-files-found: ignore
+
+      - name: Build the Python wheel
+        run: pixi run -e python build-python-wheel

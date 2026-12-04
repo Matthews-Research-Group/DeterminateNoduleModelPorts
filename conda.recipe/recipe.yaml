@@ -79,7 +79,7 @@ outputs:
       script:
         env:
           CMAKE_GENERATOR: Ninja
-        content: ${{ PYTHON }} -m pip install ./python --no-deps --ignore-installed -vv
+        content: ${{ PYTHON }} -m pip install . --no-deps --ignore-installed -vv
     requirements:
       build:
         - if: build_platform != host_platform

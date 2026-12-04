@@ -37,7 +37,7 @@ jobs:
           environments: build-conda
 
       - name: Build the conda package
-        run: pixi run -e build-conda build-conda -- --variant python=${{ matrix.python-version }}
+        run: pixi run -e build-conda build-conda --variant python=${{ matrix.python-version }}
 
   all_recipes_built:
     runs-on: ubuntu-latest
