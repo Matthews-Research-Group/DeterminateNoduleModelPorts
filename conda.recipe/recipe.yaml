@@ -1,4 +1,3 @@
-# Update `scripts/update_version.py` to also update the version in `conda.recipe/recipe.yaml`
 schema_version: 1
 
 context:

@@ -1,10 +1,9 @@
 # Change Log
-All notable changes to this project will be documented in this file.
-This project adheres to [Semantic Versioning](http://semver.org/).
+The following are the notable changes made to the [MATLAB Determinate nodule kinetic model](https://github.com/Matthews-Research-Group/DeterminateNoduleModel) repository.
 
 <!-- insertion marker -->
 
-## 0.1.0 - 2026-12-02
+## 1.0.1 - 2026-12-03
 
 ### Features
 

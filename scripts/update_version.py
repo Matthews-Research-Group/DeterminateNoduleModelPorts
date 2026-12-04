@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Update the project version everywhere listed in VERSION_LOCATIONS.md.
+"""Update the project version everywhere.
 
 Usage:
-    pixi run set-version           # next patch after the latest git tag
-    pixi run set-version 1.2.3      # explicit version
+    pixi run update-version           # next patch after the latest git tag
+    pixi run update-version 1.2.3      # explicit version
 """
 
 from __future__ import annotations
@@ -16,13 +16,17 @@ from pathlib import Path
 # Regexes capture the version assignment so surrounding formatting is kept.
 PATTERNS = {
     "pixi.toml": (r'(?m)^(version\s*=\s*)"[^"]+"', r'\g<1>"{version}"'),
-    "python/pyproject.toml": (r'(?m)^(version\s*=\s*)"[^"]+"', r'\g<1>"{version}"'),
+    "pyproject.toml": (r'(?m)^(version\s*=\s*)"[^"]+"', r'\g<1>"{version}"'),
     "python/determinate_nodule_model/__init__.py": (
         r'(?m)^(__version__\s*=\s*)"[^"]+"',
         r'\g<1>"{version}"',
     ),
     "cpp/CMakeLists.txt": (r'(?m)^(\s*VERSION\s+)[0-9][^\s)]*', r'\g<1>{version}'),
     "docs/conf.py": (r'(?m)^(\s*release\s*=\s*)"[^"]+"', r'\g<1>"{version}"'),
+    "conda.recipe/recipe.yaml": (
+        r'(?m)^(\s*version\s*:\s*)"[^"]+"',
+        r'\g<1>"{version}"',
+    ),
 }
 
 SEMVER = re.compile(r"\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.+-]+)?\Z")
@@ -87,7 +91,7 @@ def version_from_pixi(root: Path) -> tuple[tuple[int, int, int], str]:
 def main() -> int:
     args = sys.argv[1:]
     if len(args) > 1:
-        print("usage: pixi run set-version [X.Y.Z]", file=sys.stderr)
+        print("usage: pixi run update-version [X.Y.Z]", file=sys.stderr)
         return 2
 
     root = Path(__file__).resolve().parents[1]
@@ -107,15 +111,8 @@ def main() -> int:
         version = next_patch(base)
         print(f"Next version: {version} (after {source})")
 
-    locations = [
-        line.strip()
-        for line in (root / "VERSION_LOCATIONS.md").read_text().splitlines()
-        if line.strip() and not line.strip().startswith("#")
-    ]
-
     failed = False
-    for relative in locations:
-        pattern = PATTERNS.get(relative)
+    for relative, pattern in PATTERNS.items():
         if pattern is None:
             print(f"error: no version pattern defined for {relative}", file=sys.stderr)
             failed = True

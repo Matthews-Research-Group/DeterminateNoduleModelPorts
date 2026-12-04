@@ -105,10 +105,33 @@ install-cpp = {
     cwd = "cpp",
     depends-on = ["build-cpp"],
 }
-test-cpp-consumer = {
-    cmd = "bash tools/verify_package.sh",
+configure-cpp-consumer = {
+    description = "Configure the consumer test for the C++ port",
+    cmd = "cmake -S tests/consumer -B build-consumer -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH=$CONDA_PREFIX",
     cwd = "cpp",
-    depends-on = ["build-cpp"],
+    depends-on = ["install-cpp"],
+}
+build-cpp-consumer = {
+    description = "Build the consumer test for the C++ port",
+    cmd = "cmake --build build-consumer",
+    cwd = "cpp",
+    depends-on = ["configure-cpp-consumer"],
+}
+
+[feature.cpp.target.unix.tasks]
+test-cpp-consumer = {
+    description = "Run the consumer test for the C++ port",
+    cmd = "build-consumer/consumer",
+    cwd = "cpp",
+    depends-on = ["build-cpp-consumer"],
+}
+
+[feature.cpp.target.win.tasks]
+test-cpp-consumer = {
+    description = "Run the consumer test for the C++ port",
+    cmd = "build-consumer/consumer.exe",
+    cwd = "cpp",
+    depends-on = ["build-cpp-consumer"],
 }
 
 [feature.python.activation.env]
@@ -133,8 +156,8 @@ build-python = {
     cwd = "python",
     depends-on = ["configure-python"],
 }
-build-python-wheel = {
-    description = "Build the Python package wheel",
+build-python-dist = {
+    description = "Build the Python package sdist/wheel",
     cmd = "python -m build",
 }
 install-python = {

@@ -4,7 +4,9 @@ This project adheres to [Semantic Versioning](http://semver.org/).
 
 <!-- insertion marker -->
 
-## 0.1.0 - 2026-12-02
+## 1.0.0 - 2026-12-03
+
+Initial release of the C++ and Python ports of DeterminateNoduleModel.
 
 ### Features
 

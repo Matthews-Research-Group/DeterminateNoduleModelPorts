@@ -20,7 +20,7 @@ jobs:
         with:
           environments: python
       - name: Build sdist and wheel
-        run: pixi run -e python build-python-wheel
+        run: pixi run -e python build-python-dist
       - name: Upload distributions
         uses: actions/upload-artifact@v6
         with:
